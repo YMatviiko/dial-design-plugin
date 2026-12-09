@@ -15,12 +15,12 @@ which is exactly what you must **not** copy into JSX.
 
 | In the template | In React |
 |---|---|
-| `<!-- render: Name {"label":"Save","iconBefore":"@icon:plus"} -->` | `<Name label="Save" iconBefore={<IconPlus size={20} stroke={1.5} />} />` |
+| `<!-- render: Name {"label":"Save","iconBefore":"@icon:plus"} -->` | `<Name label="Save" iconBefore={<IconPlus size={20} stroke={DIAL_KIT_ICON_STROKE} />} />` |
 | `<!-- wrap: Name {props} --> …markup… <!-- /wrap -->` | `<Name {...props}>…markup as JSX…</Name>`; with `"@slot":"footer"` the markup goes into that prop: `footer={…}` |
 | `{"@component":"Badge","label":"New"}` inside props | `<Badge label="New" />` |
 | `{"@component":"div","className":"…","children":[…]}` | `<div className="…">…</div>` |
 | Enum string values (`"variant":"filled"`) | the kit enum: `variant={BadgeVariant.Filled}` (`kit-lookup.mjs info Badge` names it) |
-| `"@icon:name:16"` / `<!-- icon: name 16 text-secondary -->` | `<IconName size={16} stroke={1.5} className="text-secondary" />` from `@tabler/icons-react` (the kit's icon set). It comes in as the kit's dependency; if the project's `package.json` doesn't list it, add it (`npm install @tabler/icons-react`) and mention it |
+| `"@icon:name:16"` / `<!-- icon: name 16 text-secondary -->` | `<IconName size={16} stroke={DIAL_KIT_ICON_STROKE} className="text-secondary" />` from `@tabler/icons-react` (the kit's icon set). `DIAL_KIT_ICON_STROKE` (1.5) is the kit's stroke token, imported from `@epam/ai-dial-ui-kit`; pass it rather than the literal so the scale has one owner. Filled icons (`Icon*Filled`) take no stroke. It comes in as the kit's dependency; if the project's `package.json` doesn't list it, add it (`npm install @tabler/icons-react`) and mention it |
 | `<!-- asset: name -->`, `"@asset:name"` | the project's own image for that entity (model/provider logos are data, not design) |
 | `<!-- include: navigation … -->` | the project's **existing** app shell/navigation. Only if the project has none, build it as `<core>/layouts.md` describes |
 | `class="flex items-center gap-2"` | `className="flex items-center gap-2"` — same kit classes |
