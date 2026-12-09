@@ -124,7 +124,9 @@ memory. No MCP server or session restart is needed.
    ```
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1440,900 --virtual-time-budget=5000 --screenshot=/tmp/proto.png file:///abs/path/page.html
    ```
-   (Linux: `google-chrome` / `chromium`.) Check that nothing is unstyled or invisible, buttons haven't stretched
+   (Linux: `google-chrome` / `chromium`. Windows: `"C:\Program Files\Google\Chrome\Application\chrome.exe"` with the
+   same flags, a Windows screenshot path such as `--screenshot=%TEMP%\proto.png`, and a `file:///C:/…` page URL.)
+   Check that nothing is unstyled or invisible, buttons haven't stretched
    across a column, text doesn't overflow a card, and the page still looks like the pattern it came from. **Then
    dark**: the same command with `file:///abs/path/page.html?theme=dark&toggle=off` — check nothing disappears or keeps
    a light colour. Fix and repeat 5–6. If no browser is available, say you couldn't check it visually.

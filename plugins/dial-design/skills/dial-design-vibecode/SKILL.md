@@ -166,7 +166,9 @@ session restart.
    ```
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1440,900 --virtual-time-budget=5000 --screenshot=/tmp/dial-page.png http://localhost:<port>/<route>
    ```
-   (Linux: `google-chrome` / `chromium`.) Check: it has the pattern's structure; nothing overflows a card or column;
+   (Linux: `google-chrome` / `chromium`. Windows: `"C:\Program Files\Google\Chrome\Application\chrome.exe"` with the
+   same flags and a Windows screenshot path such as `--screenshot=%TEMP%\dial-page.png`; Chrome does not resolve
+   `/tmp` there.) Check: it has the pattern's structure; nothing overflows a card or column;
    text and badges of the same kind have the same size; buttons haven't stretched; nothing is unstyled or invisible.
    **Then the dark theme**: the same screenshot with `?theme=dark` (the DIAL recipe and DIAL Chat's preload read it;
    otherwise use the app's own theme switch). Check nothing disappears or keeps a light colour (logos, icons,
