@@ -29,6 +29,7 @@ which is exactly what you must **not** copy into JSX.
 | `onClick` handlers implied by markers | real handlers |
 | The sort `GhostButton` (`arrows-sort` + chevron) in a toolbar | the trigger of a `Dropdown`: sort options as items, `mark: MenuItemMark.Check`, `checked` on the current one; the button label is the current sort |
 | Card/row text in a list that has a `Search` | `<Highlight text={…} query={query} maxLines={…} />` instead of plain text (replaces `line-clamp-*`), so matches are marked |
+| Literal text in markers (`"label":"Save"`, headings, descriptions, "8 new") | placeholder copy: the project's translated string, e.g. `label={t(I18nKey.Save)}` (SKILL.md rule 10b); data such as a task title stays data |
 
 ## Theme: what the template's theme block becomes
 
@@ -72,27 +73,41 @@ React:
 
 ```tsx
 import { Badge, BadgeColor, BadgeVariant, CardShell, Highlight } from '@epam/ai-dial-ui-kit';
+import { useTranslation } from 'react-i18next';
+
+import { I18nKey } from '../i18n/i18n-keys'; // the project's key enum
 
 // query = the page's search text ('' when empty), so matches are highlighted
-export const TaskCard = ({ task, query }: { task: Task; query: string }) => (
-  <div className="flex flex-col" style={{ minHeight: 184 }}>
-    <CardShell className="flex-1">
-      <div className="flex w-full items-start gap-2">
-        <h3 className="flex-1 min-w-0 dial-body-semi-text text-primary">
-          <Highlight text={task.title} query={query} maxLines={2} />
-        </h3>
-        {task.newRuns > 0 && (
-          <Badge label={`${task.newRuns} new`} variant={BadgeVariant.Filled} color={BadgeColor.Blue} />
-        )}
-      </div>
-      <div className="flex-1 min-h-0 dial-small-paragraph-text text-secondary">
-        <Highlight text={task.description} query={query} maxLines={3} />
-      </div>
-      <Badge label={task.scheduleLabel} />
-    </CardShell>
-  </div>
-);
+export const TaskCard = ({ task, query }: { task: Task; query: string }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-col" style={{ minHeight: 184 }}>
+      <CardShell className="flex-1">
+        <div className="flex w-full items-start gap-2">
+          <h3 className="flex-1 min-w-0 dial-body-semi-text text-primary">
+            <Highlight text={task.title} query={query} maxLines={2} />
+          </h3>
+          {task.newRuns > 0 && (
+            <Badge
+              label={t(I18nKey.ScheduledTaskNewRuns, { count: task.newRuns })}
+              variant={BadgeVariant.Filled}
+              color={BadgeColor.Blue}
+            />
+          )}
+        </div>
+        <div className="flex-1 min-h-0 dial-small-paragraph-text text-secondary">
+          <Highlight text={task.description} query={query} maxLines={3} />
+        </div>
+        <Badge label={task.scheduleLabel} />
+      </CardShell>
+    </div>
+  );
+};
 ```
+
+The title, description and schedule label are data from the task; only the "8 new" count is UI text, so only it goes
+through `t()`.
 
 Check every prop name and enum with `kit-lookup.mjs info <Name>` (and the fields of object-typed props, e.g. `Dropdown` items,
 with `kit-lookup.mjs type DropdownItem`) before writing it; the kit's own examples there

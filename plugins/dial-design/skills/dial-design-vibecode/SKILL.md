@@ -122,6 +122,15 @@ session restart.
     (`text-white`, `bg-[#…]`); logos come in light and dark versions; a part of the screen in another theme wraps
     itself in `ThemeScope` so its overlays follow.
 
+**Text**
+
+10b. **Visible text goes through the project's i18n.** Text in patterns, recipes and kit examples is placeholder
+    copy. In a product repo every visible string and accessible name (`label`, `aria-label`, `placeholder`, headings,
+    empty states, counts like "8 new") comes from the project's translation function with its key convention — in
+    DIAL Chat and Model Garden a key enum, `t(I18nKey.ScheduledTaskNewRuns, { count })` — never a literal or English
+    assembled from fragments. Add new keys to the locale file in the same change. If the project has no i18n yet, say
+    so in the mapping plan rather than adding it unasked.
+
 **Gates**
 
 11. After generating or editing code, run the validator before showing the diff, and report pass/fail with it.
