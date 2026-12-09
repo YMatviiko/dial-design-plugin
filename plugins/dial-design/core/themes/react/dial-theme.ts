@@ -33,8 +33,10 @@ export const osPrefersDark = (): boolean =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 /** The theme id to paint for a mode: "system" follows the OS. */
-export const resolveThemeId = (mode: string, prefersDark: boolean = osPrefersDark()): string =>
-  mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+export const resolveThemeId = (mode: string, prefersDark: boolean = osPrefersDark()): string => {
+  if (mode !== 'system') return mode;
+  return prefersDark ? 'dark' : 'light';
+};
 
 /**
  * Writes a theme's colours to `root` as --<token> and removes the ones the previous call wrote that this theme
