@@ -31,7 +31,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as T from './themes.mjs';
 import * as DV from './dataviz.mjs';
@@ -823,7 +823,7 @@ function themeRecipe(args) {
   const exists = files.filter(([, to]) => existsSync(to));
   if (exists.length && !force) fail(`Not overwriting: ${exists.map(([, to]) => to).join(', ')}. Pass --force to replace them.`);
   for (const [from, to] of files) {
-    execSync(`mkdir -p "${dirname(to)}"`);
+    mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, readFileSync(from));
     console.log(`wrote ${to}`);
   }

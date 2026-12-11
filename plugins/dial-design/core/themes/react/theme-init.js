@@ -30,7 +30,7 @@
       written.push('--' + key);
     });
     if (written.length) root.setAttribute('data-theme-preload', written.join(' '));
-  } catch (e) {
+  } catch {
     /* Storage blocked or cache malformed: keep the default palette. */
   }
 })();

@@ -7,7 +7,7 @@ Shared by both DIAL skills. Props are written as JSON, which is exactly what the
 |---|---|
 | `{"label":"Save","disabled":true}` | `label="Save" disabled` |
 | `{"variant":"filled"}` (enum string value) | the exported enum: `variant={BadgeVariant.Filled}`. `info` names the enum type (`variant: BadgeVariant = "outlined" \| "filled"`) and its examples use it |
-| `"@icon:plus"`, `"@icon:x:16"` | `<IconPlus size={20} stroke={1.5} />`, `<IconX size={16} stroke={1.5} />` from `@tabler/icons-react` |
+| `"@icon:plus"`, `"@icon:x:16"` | `<IconPlus size={20} stroke={DIAL_KIT_ICON_STROKE} />`, `<IconX size={16} stroke={DIAL_KIT_ICON_STROKE} />` from `@tabler/icons-react`; `DIAL_KIT_ICON_STROKE` (1.5) comes from `@epam/ai-dial-ui-kit` |
 | `{"@component":"Badge","label":"New"}` | `<Badge label="New" />` |
 | `{"@component":"div","className":"flex gap-2","children":[…]}` | `<div className="flex gap-2">…</div>` |
 | `"@asset:model-gpt"` | the project's own image/icon for that entity |

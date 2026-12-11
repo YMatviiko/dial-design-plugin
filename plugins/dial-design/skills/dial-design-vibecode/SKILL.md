@@ -123,6 +123,15 @@ session restart.
     (`text-white`, `bg-[#…]`); logos come in light and dark versions; a part of the screen in another theme wraps
     itself in `ThemeScope` so its overlays follow.
 
+**Text**
+
+10b. **Visible text goes through the project's i18n.** Text in patterns, recipes and kit examples is placeholder
+    copy. In a product repo every visible string and accessible name (`label`, `aria-label`, `placeholder`, headings,
+    empty states, counts like "8 new") comes from the project's translation function with its key convention — in
+    DIAL Chat and Model Garden a key enum, `t(I18nKey.ScheduledTaskNewRuns, { count })` — never a literal or English
+    assembled from fragments. Add new keys to the locale file in the same change. If the project has no i18n yet, say
+    so in the mapping plan rather than adding it unasked.
+
 **Gates**
 
 11. After generating or editing code, run the validator before showing the diff, and report pass/fail with it.
@@ -167,7 +176,9 @@ session restart.
    ```
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1440,900 --virtual-time-budget=5000 --screenshot=/tmp/dial-page.png http://localhost:<port>/<route>
    ```
-   (Linux: `google-chrome` / `chromium`.) Check: it has the pattern's structure; nothing overflows a card or column;
+   (Linux: `google-chrome` / `chromium`. Windows: `"C:\Program Files\Google\Chrome\Application\chrome.exe"` with the
+   same flags and a Windows screenshot path such as `--screenshot=%TEMP%\dial-page.png`; Chrome does not resolve
+   `/tmp` there.) Check: it has the pattern's structure; nothing overflows a card or column;
    text and badges of the same kind have the same size; buttons haven't stretched; nothing is unstyled or invisible.
    **Then the dark theme**: the same screenshot with `?theme=dark` (the DIAL recipe and DIAL Chat's preload read it;
    otherwise use the app's own theme switch). Check nothing disappears or keeps a light colour (logos, icons,
