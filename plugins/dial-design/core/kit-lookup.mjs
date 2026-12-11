@@ -18,6 +18,8 @@
 //   node kit-lookup.mjs version                   installed kit version + the stylesheet <link> to paste
 //   node kit-lookup.mjs theme recipe [dir] [--public dir] [--force]   write the standalone-app theme recipe into a React project
 //   node kit-lookup.mjs theme block              the light/dark theme block + toggle for a prototype's <head> (or <!-- kit-theme -->)
+//   node kit-lookup.mjs dataviz [g1|g2|g3|block|table]   chart colours: the rules, one colour group in priority order,
+//                                                 the prototype block (or <!-- kit-dataviz -->), the tables for dataviz.md
 //   node kit-lookup.mjs grid                      the kit's Grid 2.0, live: AG Grid + kit theme block to paste in <head>
 //   node kit-lookup.mjs asset <name> [height]     a DIAL brand asset (logo, gradient icons) as an inline <img>
 //   node kit-lookup.mjs pattern <name> --source > page.tpl.html   copy a DIAL page template to edit
@@ -32,6 +34,7 @@ import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as T from './themes.mjs';
+import * as DV from './dataviz.mjs';
 import { loadKitCss } from './kit-rules.mjs';
 
 const KIT = '@epam/ai-dial-ui-kit';
@@ -395,10 +398,45 @@ function asset(n, height, ret = false, themed = false) {
   if (ret) return tag;
   console.log(tag);
 }
+// Generic partial templating (any partial may use it; the navigation does not need it):
+//   <!-- if: key --> … <!-- else --> … <!-- /if -->     key set (or key=value, or !key for "not set"); no nesting
+//   {{token}}                                            the option's value, or a value computed for that partial below
+const PARTIAL_TOKENS = {
+  // The filter + sort toolbar row. Option values are "A|B|C" lists; `applied` lists the checked filter rows.
+  'filter-sort': (o) => {
+    const list = (v, d) => (typeof v === 'string' ? v.split('|') : d);
+    const applied = list(o.applied, []);
+    const filterItems = list(o['filter-items'], ['Analysis', 'Business', 'Compliance, Legal & Tax', 'Deep Research', 'Demo', 'Development', 'Document Generation', 'Document Reading']);
+    const sortItems = list(o['sort-items'], ['Recently Uploaded', 'Newest', 'Name A-Z']);
+    const sortBy = typeof o['sort-by'] === 'string' ? o['sort-by'] : sortItems[0];
+    const j = (x) => JSON.stringify(x);
+    return {
+      search: typeof o.search === 'string' ? o.search : 'Search…',
+      'filter-title': typeof o['filter-title'] === 'string' ? o['filter-title'] : 'Topics',
+      'sort-title': typeof o['sort-title'] === 'string' ? o['sort-title'] : 'Sort by',
+      'filter-label': applied.length ? `Filter (${applied.length} applied)` : 'Filter',
+      'filter-items-json': j(filterItems.map((l, i) => ({ key: `f${i}`, label: l, selectable: true, mark: 'checkbox', checked: applied.includes(l) }))),
+      'sort-items-json': j(sortItems.map((l, i) => ({ key: `s${i}`, label: l, mark: 'tint', ...(l === sortBy ? { checked: true } : {}) }))),
+      'clear-all-disabled': applied.length ? '' : ',"disabled":true',
+      chips: [...applied.map((l) => `<!-- render: Tag ${j({ label: l, appearance: 'bordered', closable: true })} -->`),
+        ...(applied.length >= 3 ? [`<!-- render: LinkButton ${j({ label: 'Clear all', size: 'small' })} -->`] : [])].join('\n  '),
+    };
+  },
+};
+function fillPartial(name, part, opt) {
+  part = part.replace(/<!-- if: (!?)([\w-]+)(?:=([\w|-]+))? -->([\s\S]*?)(?:<!-- else -->([\s\S]*?))?<!-- \/if -->/g, (_, neg, key, val, yes, no = '') => {
+    const on = val === undefined ? Boolean(opt[key]) : String(opt[key]) === val;
+    return (neg ? !on : on) ? yes : no;
+  });
+  const tokens = { ...(PARTIAL_TOKENS[name]?.(opt) ?? {}) };
+  return part.replace(/\{\{([\w-]+)\}\}/g, (m, k) => (k in tokens ? tokens[k] : typeof opt[k] === 'string' ? opt[k] : ''));
+}
 // Partials: <!-- include: navigation [collapsed] [active=ID] [chat=N] [chat-title="…"] [menu=N] [user=open] [item="Label|icon"] -->
 // inserts patterns/_navigation.html (or _navigation-collapsed.html). active = new-chat|scheduled|catalog|files
 // (tinted pill + assets/nav-ID-active.svg); chat = open conversation row; chat-title renames it; menu = row with
-// its "more" button showing; user=open = the footer user button pressed (its menu open).
+// its "more" button showing; user=open = the footer UserMenu trigger pressed (its menu open).
+// Filter + sort toolbar for any browse list (patterns/_filter-sort.html; options in patterns/README.md):
+//           <!-- include: filter-sort [search="…"] [noview] [filter=open] [sort=open] [applied="A|B"] [filter-title="…"] [filter-items="A|B|…"] [sort-title="…"] [sort-items="A|B|…"] [sort-by="B"] -->
 function expandIncludes(html) {
   return html.replace(/<!-- include: ([\w-]+)((?: [\w-]+(?:=(?:"[^"]*"|[\w|-]+))?)*) -->/g, (_, name, args) => {
     const opt = Object.fromEntries([...args.matchAll(/([\w-]+)(?:=(?:"([^"]*)"|([\w-]+)))?/g)].map((m) => [m[1], m[2] ?? m[3] ?? true]));
@@ -429,8 +467,10 @@ function expandIncludes(html) {
     });
     if (opt.menu) part = part.replace(row(opt.menu), (m, a, b, inner, end) =>
       `${a}bg-control-accent-alpha-hover${b}${inner}<span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-control-accent-alpha-hover text-secondary"><!-- icon: dots-vertical 16 --></span>${end}`);
-    if (opt.user === 'open') part = part.replace(/(data-user-menu class="[^"]*)hover:bg-control-accent-alpha-hover/, '$1bg-control-accent-alpha-hover');
-    return part;
+    // The kit does not style the UserMenu trigger while its menu is open, and its ghost-button background is unlayered
+    // (beats utilities), so the pressed look is the hover fill, forced here. A page can't force :hover.
+    if (opt.user === 'open') part += '\n<style>[data-dial-component="UserMenu"] > button { background-color: var(--bg-control-accent-alpha-hover); }</style>';
+    return fillPartial(name, part, opt);
   });
 }
 // pattern <name>            build a built-in pattern into a page
@@ -472,6 +512,7 @@ async function pattern(n, source = false) {
   html = html.replace(/<!-- icon: ([\w-]+) (\d+)(?: ([^>]*?))? -->/g, (_, i, sz, cls) => icon(i, sz, cls ?? '', true));
   html = html.replace('<!-- kit-link -->', `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/${KIT}@${kitVersion()}/dist/index.css">`);
   if (html.includes('<!-- kit-grid -->')) { const block = await grid(); html = html.replace('<!-- kit-grid -->', () => block); }
+  if (html.includes('<!-- kit-dataviz -->')) html = html.replace('<!-- kit-dataviz -->', () => datavizBlock());
   console.log(html);
 }
 
@@ -699,6 +740,32 @@ Kit token classes (bg-layer-*, text-*, border-*) switch on their own. Never bran
   theme check           kit tokens missing from a theme      theme json    the raw config (for a standalone app)
   theme block           prototype <head> block + toggle (templates: <!-- kit-theme -->)`);
 }
+// Chart colours (core/dataviz.json): the rules in short, one group in priority order, the block a prototype pastes in <head>.
+function datavizBlock() {
+  return `<!-- kit-dataviz: DIAL chart colours at 80% opacity + the 0.5px stroke between stacked segments. Generated by kit-lookup.mjs dataviz block; don't edit, regenerate. -->\n<style data-kit-dataviz>\n${DV.datavizBlockCss()}\n</style>`;
+}
+function datavizInfo(which) {
+  const d = DV.loadDataviz();
+  if (which === 'block') { console.log(datavizBlock()); return; }
+  if (which === 'table') { console.log(DV.groupsMarkdown(d)); return; }
+  const groups = which ? [d.groups[which]].filter(Boolean) : Object.values(d.groups);
+  if (which && !groups.length) fail(`No colour group "${which}". Groups: ${Object.keys(d.groups).join(', ')}; or block, table.`);
+  if (!which) console.log(`DIAL chart colours (${d.colors.length}, ${d.opacity * 100}% opacity). Core rules (full text: core/dataviz.md):
+  - One chart uses ONE group, in its priority order (the first ${d.topCount} are the ones used most). Use the group of the chart's breakdown.
+  - Colour follows the entity: the same name has the same colour in every chart and on every page. Never recolour by rank.
+  - More than ${d.colors.length} series: fold the rest into one grey "Other" (data-dv="other"); never repeat a colour in a chart.
+  - Segments in a stack are separated by a ${d.stroke.width} stroke in the page background: data-dv-stack="v" (column) or "h" (row).
+  - Every chart with two or more series has a legend (data-legend) with one swatch + name per series. The swatch contrast on
+    light is below 3:1 (accepted), so the legend is what identifies the series; add a value table when exact values matter.
+  - Paste the block (dataviz block, or <!-- kit-dataviz --> in a template) into <head>; colour with data-dv="<name>", never a hex.
+  Commands: dataviz g1|g2|g3 (one group)   dataviz block (the <head> block)   dataviz table (markdown for dataviz.md)\n`);
+  for (const g of groups) {
+    console.log(`${g.title}: ${g.use}`);
+    g.order.forEach((slug, i) => { const c = DV.colour(slug, d); console.log(`  ${String(i + 1).padStart(2)}${i < d.topCount ? '*' : ' '} ${c.slug.padEnd(13)} ${c.name.padEnd(13)} #${c.hex}`); });
+    console.log('');
+  }
+  if (!which) console.log(`Reserved: data-dv="other" (#${d.other.hex}) is the grey for "Other". Error and status colours are never series colours.`);
+}
 function themeToken(names) {
   const cfg = T.loadThemes();
   const light = T.theme(cfg, 'light'), dark = T.theme(cfg, 'dark');
@@ -862,6 +929,7 @@ else if (cmd === 'icon' && a1) icon(a1, a2);
 else if (cmd === 'asset' && a1) asset(a1, a2);
 else if (cmd === 'pattern' && a1) await pattern(a1, a2 === '--source');
 else if (cmd === 'grid') console.log(await grid());
+else if (cmd === 'dataviz') datavizInfo(a1);
 else if (cmd === 'theme' && (!a1 || a1 === 'info')) themeInfo();
 else if (cmd === 'theme' && a1 === 'token' && a2) themeToken(process.argv.slice(4));
 else if (cmd === 'theme' && a1 === 'css') console.log(T.themeCss());

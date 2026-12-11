@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- DIAL prototype — not production code -->
-<!-- pattern-meta area="Catalog" layout="Browse list: favorites row, page header with primary action, search + filter, tabs with counts, CardShell grid" checked-with-kit="0.16.4" -->
+<!-- pattern-meta area="Catalog" layout="Browse list: favorites row, page header with primary action, All-entities title with Folders link, search + grid/list switch + sort and filter icon buttons, tabs with counts, CardShell grid" checked-with-kit="0.17.8" -->
 <!-- Pattern: DIAL Chat 2.0, Catalog list. Source of truth: Figma "DIAL Chat 2.0 (Catalog)" (exvUDT37ocKgJbcJvjSRz1),
-     page "Iteration 1", frame 1:817 "Catalog - List". Generate with: kit-lookup.mjs pattern catalog > page.html
+     page "Iteration 1", frame 1:817 "Catalog - List" (toolbar re-checked against 2038:35498). Filter and sort states: the filter-sort pattern. Generate with: kit-lookup.mjs pattern catalog > page.html
      Kit components and icons are filled in at generation time. Cards are the kit CardShell (wrap marker); entity icons are data (assets catalog-icon-*, model-gpt), so
      swap them freely. Copy a card to add one; drop the Featured badge / footer star when not needed. -->
 <html lang="en">
@@ -76,22 +76,19 @@
       </div>
     </section>
 
-    <!-- Browse toolbar (Figma: Toolbar): title + count, grid/list switch, sort; search + "From" filter. Sort = the trigger of a kit Dropdown (check on the current
-         option); while searching, names and descriptions mark the match with the kit Highlight. -->
-    <section class="flex flex-col gap-3 mt-6 mb-1 pb-4">
-      <div class="flex items-center gap-2">
-        <h2 class="dial-h3-text text-primary">Browse</h2>
-        <span class="dial-tiny-semi-text text-secondary">10</span>
-        <div class="flex flex-1 min-w-0 items-center justify-end gap-3">
-          <!-- render: SegmentedControl {"aria-label":"View","value":"grid","items":[{"value":"grid","icon":"@icon:layout-grid:16","aria-label":"Grid view"},{"value":"list","icon":"@icon:layout-list:16","aria-label":"List view"}]} -->
-          <span class="h-4 border-s border-default"></span>
-          <!-- render: LinkButton {"label":"Recently Updated","iconAfter":"@icon:chevron-down"} -->
-        </div>
-      </div>
+    <!-- Browse toolbar (Figma: Toolbar: 24px above (mt-6), 20px below (pb-4 + mb-1; the kit has no pt-6/pb-5)). Title row: "All entities" + count + the
+         Folders link (opens the folder picker); then the shared filter + sort partial (search, grid/list switch, Sort and Filter icon buttons). Its states
+         (filter list open, filters applied as chips, sort list open) are options of the include below: see the filter-sort pattern. While searching, names and
+         descriptions mark the match with the kit Highlight. Figma draws the search 48px high ("Search Large"); the kit Search is 40px (no large size). -->
+    <section class="flex flex-col gap-4 mt-6 mb-1 pb-4">
       <div class="flex items-center gap-3">
-        <!-- render: Search {"placeholder":"Search models, tools, agents…","size":"large","containerClassName":"flex-1"} -->
-        <!-- render: OutlinedButton {"label":"From","iconBefore":"@icon:filter","iconAfter":"@icon:chevron-down","className":"h-[48px]"} -->
+        <div class="flex items-center gap-2">
+          <h2 class="dial-h3-text text-primary">All entities</h2>
+          <span class="dial-tiny-semi-text text-secondary">512</span>
+        </div>
+        <!-- render: LinkButton {"label":"Folders","size":"small","iconAfter":"@icon:chevron-down:16"} -->
       </div>
+      <!-- include: filter-sort search="Search models, tools, agents…" -->
     </section>
 
     <!-- Entity tabs with counts (Figma: Tabs). Full-width underline under the tab row. -->

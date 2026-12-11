@@ -21,6 +21,7 @@ This skill shares a core with `dial-html-prototype`. `<core>` below means `${CLA
 | [`react.md`](react.md) (next to this file) | How to read a pattern template as JSX; which template parts not to port |
 | `<core>/recipes.md` | Which component for what, with props (JSON ↔ JSX) |
 | `<core>/foundations.md` | Colour tokens (light and dark values), typography, pairings, legacy tokens, raw values |
+| `<core>/dataviz.md` | Any chart: the DIAL chart colours and groups, the stroke between segments, the legend rule (not yet checked by this skill's validator) |
 | `<core>/themes.md` | Light/dark/system: how theming works, the rules, the setup recipe for standalone apps |
 
 `K` below is shorthand for `node "${CLAUDE_SKILL_DIR}/../../core/kit-lookup.mjs"`, run from the project root. It reads
@@ -93,7 +94,7 @@ session restart.
 4. **Never hand-build what the kit ships.** Use the component itself, not its look: a browse-grid card is
    `CardShell` (layout changes via `className`, e.g. `"flex-row items-center"`), a backdrop comes with
    `Popup`/`SideDrawer`, a tooltip is `Tooltip`, an empty list is `NoDataContent`, a status label is `Badge`, a form
-   section is `FormSection`, a sort control is a `GhostButton` (sort icon) opening a `Dropdown`, and searched text
+   section is `FormSection`, a sort or filter control is a `GhostIconButton` (icon only) opening a `Dropdown`, and searched text
    is shown with `Highlight` so matches are marked. Never copy a component's classes (including `dial-kit-*` internals) onto your own
    element. The validator fails the common cases.
 5. **Search before deciding something has no component.** Every kit release adds components; `K search` with two

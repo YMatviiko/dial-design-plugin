@@ -24,8 +24,9 @@ This skill shares a core with `dial-design-vibecode`. `<core>` below means `${CL
 | `<core>/foundations.md` | Colour tokens (light and dark values), typography, pairings, legacy tokens, raw values |
 | `<core>/themes.md` | Light/dark/system: how theming works, the rules, the setup recipe for standalone apps |
 | `<core>/recipes.md` | Which component for what, with props |
+| `<core>/dataviz.md` | **Any chart:** the DIAL chart colours (3 groups of 14), the stroke between segments, the legend rule |
 | [`html.md`](html.md) (next to this file) | HTML only: props-JSON syntax, page skeleton, kit CSS gaps, overlays in a section, live Grid, static tooltip, status pills |
-| `<core>/patterns/README.md` | Template syntax (`include`, `render`, `wrap`, `icon`, `asset`, `kit-grid`) |
+| `<core>/patterns/README.md` | Template syntax (`include`, `render`, `wrap`, `icon`, `asset`, `kit-grid`, `kit-dataviz`) |
 
 ## Tools
 
@@ -100,7 +101,12 @@ memory. No MCP server or session restart is needed.
     layout gets no tag. If nothing fits, use the closest pattern in `<core>/layouts.md` and say what's approximate.
 11. **Colours follow `<core>/foundations.md`**: pairings, and no legacy 1.0 tokens (`bg-layer-0…4`,
     `bg-controls-*`, `text-accent-primary`) — the validator fails them.
-12. **Label it as a prototype.** Keep `<!-- DIAL prototype — not production code -->` right after `<!doctype html>`.
+12. **Charts follow `<core>/dataviz.md`.** Colour series only with `data-dv="<name>"` from the DIAL chart palette (never a hex;
+    `K dataviz` lists it), one colour group per chart in its priority order, the same colour for the same entity everywhere,
+    a 0.5px stroke between stacked segments (`data-dv-stack`), and **a legend on every chart with two or more series**
+    (`data-chart` + `data-legend`). Start from the `charts` pattern. The validator fails a missing legend, an unknown colour
+    and a missing or edited `kit-dataviz` block.
+13. **Label it as a prototype.** Keep `<!-- DIAL prototype — not production code -->` right after `<!doctype html>`.
     In your reply, say it is an approximation, give the kit version, and list the `data-dial-component` names used,
     so an engineer knows what to build with.
 

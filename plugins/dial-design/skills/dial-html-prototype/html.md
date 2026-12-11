@@ -217,6 +217,18 @@ Tooltips only appear on hover, so `render` shows just the trigger. To show one s
 <div role="tooltip" data-dial-component="Tooltip" class="max-w-[376px] whitespace-pre-wrap break-words rounded-lg bg-control-inverted px-3 py-2 dial-small-text text-control-inverted shadow-xs">Copied to clipboard</div>
 ```
 
+## Charts
+
+The kit has no stacked-bar chart (`AnalyticsBar` / `AnalyticsHistogram` are meters and histograms), so a stacked bar is plain
+layout with the DIAL chart colours; everything is in `<core>/dataviz.md`. The short version:
+
+- `kit-lookup.mjs pattern charts --source` is the reference (column stack, row stack, value legend, inline legend).
+  Add `<!-- kit-dataviz -->` after `<!-- kit-theme -->` in the template (or paste `kit-lookup.mjs dataviz block`).
+- Colour a segment or a swatch with `data-dv="teal-tide"`; list the colours of a group with `kit-lookup.mjs dataviz g1|g2|g3`.
+  A hex, `rgb()` or `bg-[…]` for a series fails the validator.
+- Stacks: `data-dv-stack="v"` (column) or `"h"` (row) draws the 0.5px stroke. Heights and widths are `%` inline styles.
+- Chart `data-chart="x"`, legend `data-legend="x"` with a `data-dv` swatch + name for every series.
+
 ## Status pills
 
 Kit 0.15+ has `Badge` (`K search status`); render it. Only if your kit has no such component, use the Tag shape

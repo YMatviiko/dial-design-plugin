@@ -10,6 +10,7 @@ Page templates built from the latest DIAL Chat 2.0 Figma designs. Prototypes cop
 |---|---|
 | `<!-- kit-link -->` | The kit stylesheet `<link>`, pinned to the installed version |
 | `<!-- kit-theme -->` | The DIAL light/dark themes (saved copy of ai-dial-chat-themes) + a theme toggle. Put it in `<head>` right after `kit-link`; every pattern has it. With it, `asset` markers whose art has a `-dark` twin emit both versions and the page shows the one for the current theme. Preview with `?theme=dark` |
+| `<!-- kit-dataviz -->` | The DIAL chart colours (`data-dv="teal-tide"` → the colour at 80%) and the 0.5px stroke between stacked segments (`data-dv-stack`). Put it in `<head>` after `kit-theme`; pages that colour a chart need it (see `core/dataviz.md`) |
 | `<!-- kit-grid -->` | The live kit Grid block (AG Grid + the kit's theme, `kit-lookup.mjs grid`). Put it in `<head>` after `kit-link`; then call `dialGrid()` from the page script |
 | `<!-- include: navigation … -->` | The shared left navigation (options below) |
 | `<!-- render: Name {"props":"json"} -->` | The real kit component, rendered now. One line |
@@ -32,9 +33,26 @@ Everything else is plain HTML with kit classes. Exact layout sizes from the desi
 - `active=new-chat|scheduled|catalog|files`: the current main page (tinted pill + `assets/nav-ID-active.svg`).
 - `chat=N`: the open conversation row (rows 1–8 in `_navigation.html`); `chat-title="…"` renames it.
 - `menu=N`: that row hovered with its "more" button (what the chat actions menu opens from).
-- `user=open`: the footer user button pressed (the user menu is open).
+- `user=open`: the footer UserMenu trigger pressed (the user menu is open).
 - `item="Label|tabler-icon"`: adds a main nav item for a **new page** (after File manager); `active=item`
   highlights it. Use it when prototyping a new top-level page.
+
+## Filter + sort options
+
+`<!-- include: filter-sort [search="…"] [noview] [filter=open] [sort=open] [applied="A|B"] [filter-title="…"] [filter-items="A|B|…"] [sort-title="…"] [sort-items="A|B|…"] [sort-by="B"] -->`
+
+The shared toolbar of any browse list (catalog, tasks, files, toolsets): search, grid/list switch, icon-only **Sort** and
+**Filter** buttons and, under them, the applied filters as removable chips. Put it in a `flex flex-col gap-4` section under the
+title row; the `filter-sort` pattern shows it on a neutral list page.
+
+- `search="…"`: the search placeholder. `noview`: drop the grid/list switch.
+- `filter=open`: the Filter button pressed and its list open (checkbox rows, a caption, "Clear all"). `filter-title="…"` is the
+  caption (default Topics), `filter-items="A|B|C"` the rows.
+- `applied="A|B"`: those filters are applied: their rows are checked, they show as chips under the search, "Clear all" is
+  enabled and the Filter icon carries the accent dot. With three or more, a "Clear all" link follows the chips.
+- `sort=open`: the Sort button pressed and its list open: the same list, one tinted row, no checkboxes. `sort-title="…"` is the
+  caption (default Sort by), `sort-items="A|B|C"` the options, `sort-by="B"` the current one.
+- A sort is always applied, so the Sort icon never gets a mark.
 
 ## Assets
 

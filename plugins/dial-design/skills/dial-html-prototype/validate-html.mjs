@@ -17,12 +17,16 @@
 //   error   interactive markup but no data-dial-component tags; 1.0 data-dial-component (Dial*)
 //   error   legacy 1.0 token (bg-layer-0…4, text-accent-primary…) and hand-built copies of kit components
 //           (e.g. a CardShell look without the real CardShell): shared rules in core/kit-rules.mjs
+//   error   chart colours (core/dataviz.md): data-dv / data-dv-stack without the kit-dataviz block, an edited block, a
+//           data-dv name that is not a DIAL chart colour, a chart (data-chart) with two or more series and no legend
+//           (data-legend), or a legend that misses one of the chart's colours
 //   warning data-dial-component name not found in the kit manifest
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadKitCss, suggest as kitSuggest, checkClassList, isIconClass } from '../../core/kit-rules.mjs';
 import { themeBlockCss } from '../../core/themes.mjs';
+import { datavizBlockCss, slugs as datavizSlugs } from '../../core/dataviz.mjs';
 
 function findUp(start, rel) {
   for (let d = start; ; d = dirname(d)) {
@@ -61,6 +65,8 @@ const componentNames = manifest ? new Set(manifest.components.map((c) => c.name)
 
 const { classes: kitClasses, vars: kitVars, fixedColour } = loadKitCss(cssPath);
 const THEME_CSS = themeBlockCss();
+const DATAVIZ_CSS = datavizBlockCss();
+const DV_SLUGS = new Set(datavizSlugs());
 const LAYOUT_SIZES = new Set(['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height', 'flex-basis']);
 
 const NAMED_COLOURS = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen').split(' '));
@@ -122,6 +128,13 @@ for (const file of files) {
     if (/\bdata-kit-theme\b/.test(b[0].slice(0, b[0].indexOf('>')))) {
       if (b[1].trim() !== THEME_CSS.trim())
         add(start, 'error', 'theme-block-edited', 'The kit-theme block differs from the saved DIAL themes — don\'t edit it; rebuild the page (or paste a fresh "kit-lookup.mjs theme block").');
+      continue;
+    }
+    // The generated kit-dataviz block holds the chart colours (hex at 80% opacity) and the stroke between stacked segments:
+    // the one place those values may be written, and it must match core/dataviz.json exactly.
+    if (/\bdata-kit-dataviz\b/.test(b[0].slice(0, b[0].indexOf('>')))) {
+      if (b[1].trim() !== DATAVIZ_CSS.trim())
+        add(start, 'error', 'dataviz-block-edited', 'The kit-dataviz block differs from the saved DIAL chart colours — don\'t edit it; rebuild the page (or paste a fresh "kit-lookup.mjs dataviz block").');
       continue;
     }
     const body = b[1].replace(/\/\*[\s\S]*?\*\//g, blank);
@@ -218,6 +231,32 @@ for (const file of files) {
     add(0, 'error', 'theme-missing', 'Light/dark asset pairs (data-theme-only) without the kit-theme block — both versions show. Add <!-- kit-theme --> to the template\'s <head> (or paste "kit-lookup.mjs theme block").');
   if (!hasThemeBlock)
     add(0, 'warning', 'no-theme-block', 'No kit-theme block: the page shows kit fallback colours (close to, not exactly, the DIAL light theme) and can\'t switch to dark. Add <!-- kit-theme --> after <!-- kit-link -->.');
+
+  // ---- chart colours (core/dataviz.md): the generated block, DIAL colour names, a legend on every multi-series chart
+  const hasDvBlock = /<style\b[^>]*\bdata-kit-dataviz\b/i.test(text);
+  const dvUses = [...text.matchAll(/\bdata-dv\s*=\s*"([^"]*)"/g)];
+  if (!hasDvBlock && (dvUses.length || /\bdata-dv-stack\s*=/.test(text)))
+    add(dvUses[0]?.index ?? 0, 'error', 'dataviz-missing', 'data-dv / data-dv-stack without the kit-dataviz block — the series have no colour and the segments no stroke. Add <!-- kit-dataviz --> to the template\'s <head> (or paste "kit-lookup.mjs dataviz block").');
+  for (const m of dvUses)
+    if (!DV_SLUGS.has(m[1]))
+      add(m.index, 'error', 'dataviz-unknown-colour', `data-dv="${m[1]}" is not a DIAL chart colour — use one of: ${[...DV_SLUGS].join(', ')} (kit-lookup.mjs dataviz).`);
+  // The extent of the element whose opening tag starts at `open` (balanced on its own tag name).
+  const elementEnd = (open) => {
+    const tag = open[1].toLowerCase(), re = new RegExp(`<(/?)${tag}\\b[^>]*?(/?)>`, 'gi');
+    re.lastIndex = open.index + open[0].length;
+    for (let depth = 1, m; (m = re.exec(text));) { if (m[1]) depth--; else if (!m[2]) depth++; if (!depth) return m.index + m[0].length; }
+    return text.length;
+  };
+  const dvIn = (from, to) => new Set([...text.slice(from, to).matchAll(/\bdata-dv\s*=\s*"([^"]*)"/g)].map((m) => m[1]));
+  for (const c of text.matchAll(/<(\w+)\b[^>]*\bdata-chart\s*=\s*"([^"]*)"[^>]*>/g)) {
+    const series = dvIn(c.index, elementEnd(c));
+    if (series.size < 2) continue; // one series: the chart's title names it
+    const lg = [...text.matchAll(/<(\w+)\b[^>]*\bdata-legend\s*=\s*"([^"]*)"[^>]*>/g)].find((l) => l[2] === c[2]);
+    if (!lg) { add(c.index, 'error', 'chart-legend', `Chart "${c[2]}" shows ${series.size} series but has no legend — add an element with data-legend="${c[2]}" holding a data-dv swatch and the name of every series.`); continue; }
+    const listed = dvIn(lg.index, elementEnd(lg));
+    const missing = [...series].filter((x) => !listed.has(x));
+    if (missing.length) add(lg.index, 'error', 'chart-legend-incomplete', `Legend of chart "${c[2]}" misses ${missing.join(', ')} — one swatch (data-dv) and name per series drawn.`);
+  }
 
   // ---- stylesheets and fonts
   const links = [...text.matchAll(/<link\b[^>]*>/gi)].map((m) => {

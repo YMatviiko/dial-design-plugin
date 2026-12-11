@@ -15,6 +15,7 @@
 //   4. every token/type class named in core/foundations.md, core/layouts.md and core/recipes.md exists in the kit CSS,
 //      and every component named in recipes.md is a 2.0 component of the kit
 //   5. versions agree: plugin.json, marketplace.json, top CHANGELOG entry
+//   4b. chart colours: the tables in dataviz.md match core/dataviz.json; each group is a permutation of the palette
 //   6. themes: every pattern has <!-- kit-theme -->; the token table in foundations.md matches the saved themes;
 //      notes for kit tokens a theme doesn't define, weak contrast of key pairs in either theme, and a newer
 //      config on GitHub than the saved copy (core/themes/config.json)
@@ -22,7 +23,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = join(ROOT, 'plugins/dial-design');
@@ -105,7 +106,7 @@ for (const r of HAND_BUILT) {
 console.log('hand-built rules checked');
 
 // ---- 4. docs name only real classes and components
-for (const doc of ['foundations.md', 'layouts.md', 'recipes.md', 'themes.md']) {
+for (const doc of ['foundations.md', 'layouts.md', 'recipes.md', 'themes.md', 'dataviz.md']) {
   const text = readFileSync(join(CORE, doc), 'utf8').replace(/```[\s\S]*?```/g, ''); // fenced blocks would shift backtick pairing
   const legacySection = doc === 'foundations.md' ? (text.match(/## Don't use[\s\S]*?(?=\n## )/) || [''])[0] : '';
   const scan = text.replace(legacySection, '');
@@ -121,6 +122,21 @@ for (const doc of ['foundations.md', 'layouts.md', 'recipes.md', 'themes.md']) {
       if (!/^Icon[A-Z]/.test(m[1]) && !v2.has(m[1]) && !/^(JSON|JSX)$/.test(m[1])) fail(`recipes.md: "${m[1]}" is not a 2.0 component in kit ${kitVersion}`);
 }
 console.log('docs checked');
+
+// ---- 4b. chart colours: dataviz.md carries exactly the tables generated from core/dataviz.json; every group is the same 14 colours
+{
+  const DV = await import(pathToFileURL(join(CORE, 'dataviz.mjs')).href);
+  const d = DV.loadDataviz();
+  const doc = readFileSync(join(CORE, 'dataviz.md'), 'utf8');
+  const m = doc.match(/<!-- dataviz-table:start -->\n([\s\S]*?)\n<!-- dataviz-table:end -->/);
+  if (!m) fail('dataviz.md: the <!-- dataviz-table:start --> … <!-- dataviz-table:end --> block is missing');
+  if (m[1].trim() !== DV.groupsMarkdown(d).trim()) fail('dataviz.md: the palette tables differ from core/dataviz.json — run "node core/kit-lookup.mjs dataviz table" and paste it between the markers');
+  const all = new Set(d.colors.map((c) => c.slug));
+  for (const [id, g] of Object.entries(d.groups))
+    if (g.order.length !== all.size || new Set(g.order).size !== all.size || g.order.some((s) => !all.has(s))) fail(`dataviz.json: group ${id} is not a permutation of the ${all.size} colours`);
+  if (!/^[0-9A-F]{6}$/.test(d.other.hex) || d.colors.some((c) => !/^[0-9A-F]{6}$/.test(c.hex))) fail('dataviz.json: every hex must be 6 upper-case hex digits');
+  console.log(`chart colours checked (${d.colors.length} colours, ${Object.keys(d.groups).length} groups)`);
+}
 
 // ---- 6. themes
 {

@@ -27,7 +27,8 @@ which is exactly what you must **not** copy into JSX.
 | `style="width: 336px"` (a layout size) | a kit class if one exists (`kit-lookup.mjs classes 'w-\[336px\]'`), else a numeric layout size: `style={{ width: 336 }}`. Never spacing or colour |
 | `<!-- kit-grid -->` + `dialGrid('#id', {…})` | `<Grid columnDefs={…} rowData={…} selection="multiple" />` — the options mirror the kit Grid's props |
 | `onClick` handlers implied by markers | real handlers |
-| The sort `GhostButton` (`arrows-sort` + chevron) in a toolbar | the trigger of a `Dropdown`: sort options as items, `mark: MenuItemMark.Check`, `checked` on the current one; the button label is the current sort |
+| The Sort and Filter `GhostIconButton`s (`arrows-sort`, `filter-2`) in a toolbar | each the trigger of a `Dropdown`. Sort: options as items, `mark: MenuItemMark.Tint`, `checked` on the current one, a caption in `menuHeader`; the Sort icon never gets a mark (a sort is always applied). Filter: checkbox rows (`mark: MenuItemMark.Checkbox`, `selectable`, `checked`) with a `menuHeader` (caption + "Clear all"); the applied filters are closable bordered `Tag`s under the search, and the button's icon gets an accent dot |
+| `data-dv="…"` / `data-dv-stack` / `data-legend` (chart markers, prototype only) | the same colours at 80% opacity from one constants file (`kit-lookup.mjs dataviz g1`), the same group order, the 0.5px page-background stroke between stacked segments, and a legend (swatch + name for every series) on every chart with two or more series. Rules: `core/dataviz.md` |
 | Card/row text in a list that has a `Search` | `<Highlight text={…} query={query} maxLines={…} />` instead of plain text (replaces `line-clamp-*`), so matches are marked |
 
 ## Theme: what the template's theme block becomes

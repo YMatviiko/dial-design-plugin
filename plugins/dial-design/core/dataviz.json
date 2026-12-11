@@ -1,0 +1,41 @@
+{
+  "source": "chart-colour-groups.html and chart_color_final_v2.html (design owner, December 2026)",
+  "opacity": 0.8,
+  "alpha": "CC",
+  "stroke": { "width": "0.5px", "colour": "the page background (--bg-layer-base), so it follows the theme" },
+  "colors": [
+    { "slug": "teal-tide", "name": "Teal-Tide", "hex": "13B4AC" },
+    { "slug": "yellow-lime", "name": "Yellow-Lime", "hex": "B8C94A" },
+    { "slug": "blue-lagoon", "name": "Blue-Lagoon", "hex": "41C0EA" },
+    { "slug": "orange-ember", "name": "Orange-Ember", "hex": "E08C3F" },
+    { "slug": "violet-mist", "name": "Violet-Mist", "hex": "C39DFF" },
+    { "slug": "green-meadow", "name": "Green-Meadow", "hex": "4DC87A" },
+    { "slug": "orange-coral", "name": "Orange-Coral", "hex": "E5764A" },
+    { "slug": "blue-sky", "name": "Blue-Sky", "hex": "82D6F7" },
+    { "slug": "orange-gold", "name": "Orange-Gold", "hex": "D9A638" },
+    { "slug": "violet-bloom", "name": "Violet-Bloom", "hex": "AC75FF" },
+    { "slug": "green-forest", "name": "Green-Forest", "hex": "67A455" },
+    { "slug": "red-bloom", "name": "Red-Bloom", "hex": "E269A4" },
+    { "slug": "teal-aqua", "name": "Teal-Aqua", "hex": "4EC5C5" },
+    { "slug": "orange-peach", "name": "Orange-Peach", "hex": "FFBD66" }
+  ],
+  "other": { "slug": "other", "name": "Other", "hex": "ACB3C3" },
+  "topCount": 5,
+  "groups": {
+    "g1": {
+      "title": "Group 1",
+      "use": "Bars by model, key and usage",
+      "order": ["teal-tide", "yellow-lime", "blue-lagoon", "orange-ember", "violet-mist", "green-meadow", "orange-coral", "blue-sky", "orange-gold", "violet-bloom", "green-forest", "red-bloom", "teal-aqua", "orange-peach"]
+    },
+    "g2": {
+      "title": "Group 2",
+      "use": "Bars by budget and usage type (and any breakdown not named in another group)",
+      "order": ["green-forest", "orange-coral", "teal-aqua", "orange-gold", "red-bloom", "blue-lagoon", "orange-peach", "teal-tide", "orange-ember", "violet-mist", "green-meadow", "violet-bloom", "yellow-lime", "blue-sky"]
+    },
+    "g3": {
+      "title": "Group 3",
+      "use": "Bars by harness",
+      "order": ["green-meadow", "red-bloom", "blue-sky", "orange-peach", "violet-bloom", "teal-tide", "orange-gold", "blue-lagoon", "orange-coral", "yellow-lime", "teal-aqua", "orange-ember", "green-forest", "violet-mist"]
+    }
+  }
+}

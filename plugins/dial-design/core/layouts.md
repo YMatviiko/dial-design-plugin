@@ -13,6 +13,8 @@ node <core>/kit-lookup.mjs pattern <name> --source  # its template: the referenc
 
 Pick by **layout**, not by name:
 - a new list or browse page of things → `scheduled-tasks` or `catalog` (CardShell grid);
+- any chart (stacked bars by model, budget, harness…) → `dataviz.md` and the `charts` pattern: DIAL chart colours only, a legend on every multi-series chart;
+- searching, filtering or sorting any list (cards, rows, files, tasks) → the `filter-sort` toolbar: `<!-- include: filter-sort … -->` (options in `core/patterns/README.md`), never a hand-made sort/filter button;
 - a create/edit form → `toolsets-editor`, `scheduled-task-form`, or `quickapp-builder` for a builder;
 - details of one item → `catalog-details` / `toolsets-details` (side drawer) or `scheduled-task-view` (page);
 - preferences, permissions, integrations → `settings`, `settings-extensions`;
@@ -36,9 +38,13 @@ If nothing fits, say so, build from these rules, and list the screen as approxim
   bg-layer-raised shadow-md`) onto your own element. Both validators fail on that. Inside: title row
   (`dial-body-semi-text` or `dial-h3-text`, optional `Badge`), description (`dial-small-paragraph-text text-secondary`,
   `line-clamp-2/3`), meta at the bottom (`Badge`, `FolderPath`, `EntityIdentity` at the top for catalog entities).
-- **Toolbar** under the heading: a full-width `Search` (`size: "large"`) + the sort control (a `GhostButton` with the
-  `arrows-sort` icon, the current sort as its label and a chevron, opening a `Dropdown` with a check on the current
-  option) + filters (`OutlinedButton` with a chevron); `Tabs` with counts when the list has types.
+- **Toolbar** under the heading: a title row (`dial-h3-text` title + count + a small `LinkButton` such as "Folders"),
+  then one row: a full-width `Search` + the grid/list `SegmentedControl` + two 40px `GhostIconButton`s, **Sort**
+  (`arrows-sort`) and **Filter** (`filter-2`). Both are icon-only: no label, no chevron. Sort opens a `Dropdown` of single-choice rows,
+  the current one tinted (`filter-sort`, `sort=open`); Filter opens the same list with checkbox rows (`filter-sort`, `filter=open`). A sort is always
+  applied, so the Sort icon **never** gets a mark. Applied filters show as
+  removable `Tag`s (`appearance: "bordered"`, `closable`) in a row under the search, and the Filter icon gets an accent
+  dot. `Tabs` with counts follow when the list has types. The kit `Search` is 40px (Figma draws 48px; it has no large size).
 - **Search results highlight the match**: searched text on cards and rows (names, descriptions) is rendered with
   `Highlight` (`text` + `query`), as in the catalog. No results → `NoDataContent`.
 - **Overlays**: details and moves open as a 540px `SideDrawer`; confirmations (`ConfirmationPopup`) and pickers

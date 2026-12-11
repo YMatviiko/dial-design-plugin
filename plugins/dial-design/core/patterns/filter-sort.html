@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- DIAL prototype — not production code -->
+<!-- pattern-meta area="Browse toolbar" layout="Filter + sort toolbar for any browse list (catalog, tasks, files, toolsets): search, grid/list switch, icon-only Sort and Filter buttons, each opening a list under it (Sort: one tinted choice; Filter: checkbox rows with a caption and Clear all), removable filter chips under the search; shown on a neutral list page" checked-with-kit="0.17.8" -->
+<!-- Pattern: DIAL Chat 2.0, filter + sort toolbar. Source of truth: Figma "DIAL Chat 2.0 (Catalog)" (exvUDT37ocKgJbcJvjSRz1), page "Iteration 1",
+     section "Desktop": 2038:35498 "Filters Open", 2038:42195 / 2038:42938 "1 or 2 Filters Applied", 2038:43660 "3 or more Filters Applied"; the sort list has no
+     desktop frame (design owner: the filter list without checkboxes; options from the mobile frame 2038:36780). Generate with: kit-lookup.mjs pattern filter-sort > page.html
+     The toolbar is the shared partial `_filter-sort.html`: add it to ANY list page with the include marker below; the page around it is yours.
+     States (options of the filter-sort include marker, see patterns/README.md "Filter + sort options"; shown here without the comment delimiters):
+       none applied, closed .......... include: filter-sort
+       filter list open, none applied  include: filter-sort filter=open            (2038:35498)
+       applied, list open ............ include: filter-sort filter=open applied="Business|Compliance, Legal & Tax"   (2038:42195)
+       applied, list closed .......... include: filter-sort applied="Business|Compliance, Legal & Tax"                 (2038:42938)
+       3 or more applied ............. add a third name to applied (a "Clear all" link follows the chips)                         (2038:43660)
+       sort list open ................ include: filter-sort sort=open
+     Your own words: search="…", filter-title="…", filter-items="A|B|C", sort-title="…", sort-items="A|B|C", sort-by="B" (the current sort); noview drops the
+     grid/list switch. A sort is always applied, so the Sort icon never gets a mark; only Filter gets the dot (while filters are applied).
+     Kit components and icons are filled in at generation time; edit the text, cards and states freely. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filter and sort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+  <!-- kit-link -->
+  <!-- kit-theme -->
+  <style>
+    html, body { height: 100%; }
+    body { font-family: Inter, system-ui, sans-serif; }
+  </style>
+</head>
+<body class="h-full flex bg-layer-base text-primary dial-small-text">
+
+  <!-- include: navigation -->
+
+  <main class="flex-1 min-w-0 overflow-y-auto">
+    <!-- 32px side gutters: mx-4 + px-4 (the kit has no px-8) -->
+    <div class="flex flex-col mx-4 px-4">
+      <div class="flex h-16 shrink-0 items-center justify-between">
+        <h1 class="dial-display3-text text-primary">Items</h1>
+        <!-- render: PrimaryButton {"label":"Create","iconBefore":"@icon:plus"} -->
+      </div>
+
+      <!-- Toolbar: 24px above, 20px below (mt-6; pb-4 + mb-1). Title + count, then the shared filter + sort partial. -->
+      <section class="flex flex-col gap-4 mt-6 mb-1 pb-4">
+        <div class="flex items-center gap-2">
+          <h2 class="dial-h3-text text-primary">All items</h2>
+          <span class="dial-tiny-semi-text text-secondary">24</span>
+        </div>
+        <!-- include: filter-sort filter=open applied="Business|Compliance, Legal & Tax" search="Search items…" -->
+      </section>
+
+      <!-- Results: a CardShell grid, 3 columns, max 1116px, centred. Replace with the page's own list (rows, table). -->
+      <div class="flex flex-col items-center mt-6 pb-6">
+        <div class="grid w-full grid-cols-3 gap-5" style="max-width: 1116px">
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Quarterly business review</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Summarises revenue, pipeline and risks for the leadership meeting, with the key numbers called out.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Business"} --><!-- render: Badge {"label":"Analysis"} --></div>
+          <!-- /wrap -->
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Contract clause checker</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Reads a contract and flags unusual clauses, missing terms and deadlines that need an owner.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Compliance, Legal & Tax"} --></div>
+          <!-- /wrap -->
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Market research digest</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Collects public sources on a topic and writes a short, cited briefing you can forward as is.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Deep Research"} --><!-- render: Badge {"label":"Business"} --></div>
+          <!-- /wrap -->
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Tax filing assistant</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Walks through the yearly filing checklist and prepares the supporting documents for review.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Compliance, Legal & Tax"} --><!-- render: Badge {"label":"Document Generation"} --></div>
+          <!-- /wrap -->
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Product demo script</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Turns release notes into a five-minute demo script with talking points for each feature.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Demo"} --><!-- render: Badge {"label":"Development"} --></div>
+          <!-- /wrap -->
+          <!-- wrap: CardShell {} -->
+            <h3 class="dial-h3-text text-primary">Report reader</h3>
+            <p class="line-clamp-2 dial-small-paragraph-text text-secondary">Answers questions about long reports and points to the page each answer came from.</p>
+            <div class="flex items-center gap-2"><!-- render: Badge {"label":"Document Reading"} --></div>
+          <!-- /wrap -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

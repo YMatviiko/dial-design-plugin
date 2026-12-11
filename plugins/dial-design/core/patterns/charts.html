@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- DIAL prototype — not production code -->
+<!-- pattern-meta area="Charts" layout="Usage dashboard panels: stacked column chart, one stacked bar with a value legend, one stacked bar with an inline legend; DIAL chart colours (one group per chart), 0.5px stroke between segments, a legend on every chart" checked-with-kit="0.17.8" -->
+<!-- Pattern: DIAL charts. Source of truth: the design owner's chart-colour-groups.html and chart_color_final_v2.html (December 2026), not a Figma frame.
+     Rules: core/dataviz.md. Generate with: kit-lookup.mjs pattern charts > page.html
+     Colours never appear as hex: data-dv="teal-tide" names a DIAL chart colour, and the kit-dataviz block (generated, in <head>) turns it into the
+     80% colour. Stacks get the 0.5px stroke from data-dv-stack="v" (column) or "h" (row). A chart is data-chart="name" and its legend data-legend="name"
+     with one data-dv swatch + the name per series; a chart with two or more series and no legend fails the validator.
+     Group by breakdown: A uses Group 1 (model), B Group 2 (usage type), C Group 3 (harness). The first series sits at the bottom of a column / the left of a row.
+     The numbers are made up; replace the series, keep the structure. Kit components and icons are filled in at generation time. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usage charts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+  <!-- kit-link -->
+  <!-- kit-theme -->
+  <!-- kit-dataviz -->
+  <style>
+    html, body { height: 100%; }
+    body { font-family: Inter, system-ui, sans-serif; }
+  </style>
+</head>
+<body class="h-full flex bg-layer-base text-primary dial-small-text">
+
+  <!-- include: navigation -->
+
+  <main class="flex-1 min-w-0 overflow-y-auto">
+    <!-- 32px side gutters: mx-4 + px-4 (the kit has no px-8) -->
+    <div class="flex flex-col gap-6 mx-4 px-4 pb-6">
+      <div class="flex h-16 shrink-0 items-center">
+        <h1 class="dial-display3-text text-primary">Usage</h1>
+      </div>
+
+      <!-- A. Stacked columns, Group 1 (by model). Column height = the day's total, segment height = its share; the first series is the bottom segment.
+           Bars are thin with a rounded data end (rounded-t-lg on the stack, overflow-hidden clips the segments to it). -->
+      <section class="flex flex-col gap-4 p-6 rounded-[20px] bg-layer-raised shadow-md">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="dial-h3-text text-primary">Spend by model tier</h2>
+          <span class="dial-tiny-text text-secondary">Last 7 days, USD</span>
+        </div>
+        <div data-chart="spend-by-model" role="img" aria-label="Spend by model tier, last 7 days" class="flex flex-col gap-2">
+          <div class="flex items-end gap-1 border-b border-tertiary" style="height: 160px">
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 76.7%">
+              <div data-dv="orange-ember" title="Hi-end: $1.20" style="height: 8.1%"></div>
+              <div data-dv="blue-lagoon" title="Weak: $2.10" style="height: 14.2%"></div>
+              <div data-dv="yellow-lime" title="Medium: $4.00" style="height: 27.0%"></div>
+              <div data-dv="teal-tide" title="Strong: $7.50" style="height: 50.7%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 53.9%">
+              <div data-dv="blue-lagoon" title="Weak: $1.50" style="height: 14.4%"></div>
+              <div data-dv="yellow-lime" title="Medium: $3.20" style="height: 30.8%"></div>
+              <div data-dv="teal-tide" title="Strong: $5.70" style="height: 54.8%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 100.0%">
+              <div data-dv="orange-ember" title="Hi-end: $3.10" style="height: 16.1%"></div>
+              <div data-dv="blue-lagoon" title="Weak: $2.40" style="height: 12.4%"></div>
+              <div data-dv="yellow-lime" title="Medium: $5.10" style="height: 26.4%"></div>
+              <div data-dv="teal-tide" title="Strong: $8.70" style="height: 45.1%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 63.7%">
+              <div data-dv="orange-ember" title="Hi-end: $0.90" style="height: 7.3%"></div>
+              <div data-dv="blue-lagoon" title="Weak: $1.80" style="height: 14.6%"></div>
+              <div data-dv="yellow-lime" title="Medium: $3.90" style="height: 31.7%"></div>
+              <div data-dv="teal-tide" title="Strong: $5.70" style="height: 46.3%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 6.7%">
+              <div data-dv="blue-lagoon" title="Weak: $0.20" style="height: 15.4%"></div>
+              <div data-dv="yellow-lime" title="Medium: $0.40" style="height: 30.8%"></div>
+              <div data-dv="teal-tide" title="Strong: $0.70" style="height: 53.8%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 3.6%">
+              <div data-dv="blue-lagoon" title="Weak: $0.10" style="height: 14.3%"></div>
+              <div data-dv="yellow-lime" title="Medium: $0.20" style="height: 28.6%"></div>
+              <div data-dv="teal-tide" title="Strong: $0.40" style="height: 57.1%"></div>
+            </div>
+          </div>
+          <div class="flex flex-1 min-w-0 flex-col justify-end items-center" style="height: 100%">
+            <div data-dv-stack="v" class="flex flex-col overflow-hidden rounded-t-lg" style="width: 70%; max-width: 56px; height: 75.1%">
+              <div data-dv="orange-ember" title="Hi-end: $1.10" style="height: 7.6%"></div>
+              <div data-dv="blue-lagoon" title="Weak: $2.00" style="height: 13.8%"></div>
+              <div data-dv="yellow-lime" title="Medium: $4.40" style="height: 30.3%"></div>
+              <div data-dv="teal-tide" title="Strong: $7.00" style="height: 48.3%"></div>
+            </div>
+          </div>
+          </div>
+          <div class="flex gap-1"><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$15</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$10</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$19</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$12</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$1</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$1</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">$14</span></div>
+          <div class="flex gap-1"><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Mon</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Tue</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Wed</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Thu</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Fri</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Sat</span><span class="flex-1 min-w-0 text-center dial-tiny-text text-secondary">Sun</span></div>
+        </div>
+        <ul data-legend="spend-by-model" class="flex flex-wrap items-center gap-x-4 gap-y-2 list-none"><li class="flex items-center gap-2"><span data-dv="teal-tide" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Strong</span></li><li class="flex items-center gap-2"><span data-dv="yellow-lime" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Medium</span></li><li class="flex items-center gap-2"><span data-dv="blue-lagoon" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Weak</span></li><li class="flex items-center gap-2"><span data-dv="orange-ember" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Hi-end</span></li></ul>
+      </section>
+
+      <div class="grid grid-cols-2 gap-6">
+        <!-- B. One stacked row, Group 2 (by usage type), with the legend as a value table: swatch, name, amount, share. -->
+        <section class="flex flex-col gap-4 p-6 rounded-[20px] bg-layer-raised shadow-md">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="dial-h3-text text-primary">Budget by usage type</h2>
+            <span class="dial-tiny-text text-secondary">This month, USD</span>
+          </div>
+          <div data-chart="budget-by-usage" role="img" aria-label="Budget by usage type, this month">
+            <div data-dv-stack="h" class="flex h-8 w-full overflow-hidden rounded-lg"><div data-dv="green-forest" title="Chat: $212" style="width: 45.6%"></div><div data-dv="orange-coral" title="Coding agents: $148" style="width: 31.8%"></div><div data-dv="teal-aqua" title="Batch jobs: $74" style="width: 15.9%"></div><div data-dv="orange-gold" title="Embeddings: $31" style="width: 6.7%"></div></div>
+          </div>
+          <div data-legend="budget-by-usage" class="flex flex-col">
+        <div class="flex items-center gap-2 h-[40px] border-b border-tertiary">
+          <span data-dv="green-forest" class="size-3 shrink-0 rounded"></span>
+          <span class="flex-1 min-w-0 truncate dial-small-text text-primary">Chat</span>
+          <span class="dial-small-text text-primary">$212</span>
+          <span class="w-12 text-end dial-small-text text-secondary">46%</span>
+        </div>
+        <div class="flex items-center gap-2 h-[40px] border-b border-tertiary">
+          <span data-dv="orange-coral" class="size-3 shrink-0 rounded"></span>
+          <span class="flex-1 min-w-0 truncate dial-small-text text-primary">Coding agents</span>
+          <span class="dial-small-text text-primary">$148</span>
+          <span class="w-12 text-end dial-small-text text-secondary">32%</span>
+        </div>
+        <div class="flex items-center gap-2 h-[40px] border-b border-tertiary">
+          <span data-dv="teal-aqua" class="size-3 shrink-0 rounded"></span>
+          <span class="flex-1 min-w-0 truncate dial-small-text text-primary">Batch jobs</span>
+          <span class="dial-small-text text-primary">$74</span>
+          <span class="w-12 text-end dial-small-text text-secondary">16%</span>
+        </div>
+        <div class="flex items-center gap-2 h-[40px] border-b border-tertiary">
+          <span data-dv="orange-gold" class="size-3 shrink-0 rounded"></span>
+          <span class="flex-1 min-w-0 truncate dial-small-text text-primary">Embeddings</span>
+          <span class="dial-small-text text-primary">$31</span>
+          <span class="w-12 text-end dial-small-text text-secondary">7%</span>
+        </div>
+          </div>
+        </section>
+
+        <!-- C. One stacked row, Group 3 (by harness), with an inline legend. -->
+        <section class="flex flex-col gap-4 p-6 rounded-[20px] bg-layer-raised shadow-md">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="dial-h3-text text-primary">Sessions by harness</h2>
+            <span class="dial-tiny-text text-secondary">Today</span>
+          </div>
+          <div data-chart="sessions-by-harness" role="img" aria-label="Sessions by harness, today">
+            <div data-dv-stack="h" class="flex h-8 w-full overflow-hidden rounded-lg"><div data-dv="green-meadow" title="Claude Code: 46 sessions" style="width: 46.0%"></div><div data-dv="red-bloom" title="Codex CLI: 22 sessions" style="width: 22.0%"></div><div data-dv="blue-sky" title="DIAL CLI: 14 sessions" style="width: 14.0%"></div><div data-dv="orange-peach" title="Application: 12 sessions" style="width: 12.0%"></div><div data-dv="violet-bloom" title="Claude Cowork: 6 sessions" style="width: 6.0%"></div></div>
+          </div>
+          <ul data-legend="sessions-by-harness" class="flex flex-wrap items-center gap-x-4 gap-y-2 list-none"><li class="flex items-center gap-2"><span data-dv="green-meadow" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Claude Code</span></li><li class="flex items-center gap-2"><span data-dv="red-bloom" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Codex CLI</span></li><li class="flex items-center gap-2"><span data-dv="blue-sky" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">DIAL CLI</span></li><li class="flex items-center gap-2"><span data-dv="orange-peach" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Application</span></li><li class="flex items-center gap-2"><span data-dv="violet-bloom" class="size-3 shrink-0 rounded"></span><span class="dial-tiny-text text-secondary">Claude Cowork</span></li></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

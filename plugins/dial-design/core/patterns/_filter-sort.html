@@ -1,0 +1,59 @@
+<!-- Shared filter + sort toolbar for any browse list (catalog, tasks, files, toolsets…). Figma: "DIAL Chat 2.0 (Catalog)" (exvUDT37ocKgJbcJvjSRz1),
+     page "Iteration 1", section "Desktop": 2038:35498 (filters open), 2038:42195 / 2038:42938 (1 or 2 applied, open / closed), 2038:43660 (3 or more applied);
+     the sort list has no desktop frame: per the design owner it is the filter list without checkboxes (options from the mobile frame 2038:36780).
+     Put it inside a "flex flex-col gap-4" section, under the title row. It makes the search row (+ the applied-filter chips row); build everything else around it.
+     A sort is always applied, so the Sort icon never gets a mark; the Filter icon gets an accent dot only while filters are applied.
+     Options: see patterns/README.md ("Filter + sort options"). -->
+<style>
+  /* A button while its list is open: the ghost button's pressed look (accent tint, accent icon). A static page cannot hold :active, and the kit does not style an open trigger. */
+  [data-pressed] > button[type] { background-color: var(--bg-control-accent-alpha-active); color: var(--text-accent); }
+</style>
+<div class="relative">
+  <div class="flex items-center gap-3">
+    <!-- render: Search {"placeholder":"{{search}}","containerClassName":"flex-1"} -->
+<!-- if: !noview -->
+    <!-- render: SegmentedControl {"aria-label":"View","value":"grid","items":[{"value":"grid","icon":"@icon:layout-grid:16","aria-label":"Grid view"},{"value":"list","icon":"@icon:layout-list:16","aria-label":"List view"}]} -->
+<!-- /if -->
+    <!-- Sort. relative: its list hangs under the button, right-aligned to it, in flow right after it (the list's own mt-1 gives the 4px). -->
+    <div class="relative">
+<!-- if: sort=open -->
+      <div data-pressed class="flex">
+<!-- else -->
+      <div class="flex">
+<!-- /if -->
+        <!-- render: GhostIconButton {"icon":"@icon:arrows-sort:24","aria-label":"Sort"} -->
+      </div>
+<!-- if: sort=open -->
+      <!-- Sort list: the filter list's select-list for one choice: the current row is tinted (mark "tint"), no checkboxes, no "Clear all". -->
+      <div class="absolute end-0 z-floating">
+        <!-- render: Dropdown {"open":true,"matchReferenceWidth":false,"onItemClick":null,"listClassName":"w-60","items":{{sort-items-json}},"menuHeader":{"@component":"div","className":"flex h-[40px] items-center px-3","children":[{"@component":"span","className":"dial-caption-lead-semi-text text-secondary","children":"{{sort-title}}"}]},"children":{"@component":"span","className":"hidden","children":""}} -->
+      </div>
+<!-- /if -->
+    </div>
+    <!-- Filter. With filters applied the icon carries an accent dot (the only custom icon). -->
+<!-- if: filter=open -->
+    <span data-pressed class="flex">
+<!-- else -->
+    <span class="flex">
+<!-- /if -->
+<!-- if: applied -->
+      <!-- render: GhostIconButton {"aria-label":"{{filter-label}}","icon":{"@component":"svg","width":24,"height":24,"viewBox":"0 0 24 24","fill":"none","aria-hidden":"true","children":[{"@component":"path","d":"M4.8 6H12.3M6.3 12H18.3M9.3 18H15.3","stroke":"currentColor","strokeWidth":1.5,"strokeLinecap":"round","strokeLinejoin":"round"},{"@component":"circle","cx":18.75,"cy":5.25,"r":3.75,"fill":"currentColor","className":"text-accent"}]}} -->
+<!-- else -->
+      <!-- render: GhostIconButton {"icon":"@icon:filter-2:24","aria-label":"Filter"} -->
+<!-- /if -->
+    </span>
+  </div>
+<!-- if: filter=open -->
+  <!-- Filter list (Figma: 240 x 360, right-aligned, 4px under the row): a kit Dropdown of checkbox rows (mark "checkbox"; selectable keeps it open across
+       toggles). The trigger is the Filter button above, so the Dropdown's own is hidden. "Clear all" is disabled while nothing is checked. -->
+  <div class="absolute end-0 z-floating">
+    <!-- render: Dropdown {"open":true,"matchReferenceWidth":false,"onItemClick":null,"listClassName":"w-60 h-[360px]","items":{{filter-items-json}},"menuHeader":{"@component":"div","className":"flex h-[40px] items-center justify-between gap-2 px-3","children":[{"@component":"span","className":"dial-caption-lead-semi-text text-secondary","children":"{{filter-title}}"},{"@component":"LinkButton","label":"Clear all","size":"small"{{clear-all-disabled}}}]},"children":{"@component":"span","className":"hidden","children":""}} -->
+  </div>
+<!-- /if -->
+</div>
+<!-- if: applied -->
+<!-- Applied filters (Figma: filtering_tags, 12px apart): removable bordered Tags; with 3 or more a "Clear all" link follows them. -->
+<div class="flex flex-wrap items-center gap-3">
+  {{chips}}
+</div>
+<!-- /if -->

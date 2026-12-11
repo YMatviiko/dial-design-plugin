@@ -4,6 +4,65 @@ Versioning (semver): **patch** = wording or pattern fix · **minor** = new patte
 change that can block work that used to pass (e.g. a stricter validator). Each entry names the
 `@epam/ai-dial-ui-kit` version it was checked with.
 
+## 3.1.0 — 2026-12-10
+
+Filter + sort toolbar as a shared pattern, `UserMenu` in the navigation, DIAL chart colours and chart rules. Checked with `@epam/ai-dial-ui-kit` 0.17.8
+(and ai-dial-chat-themes @ 44c8ea1, unchanged). Minor: new patterns, a shared partial and new rules that only apply to pages with charts; nothing that passed before fails.
+
+### Kit 0.17.8
+- No component or export was removed since 0.16.4. New: `UserMenu`, `Link`, `SkeletonShimmer`, a `SideDrawer` footer,
+  `ButtonVariant.Tertiary` / `Inverted`. The 0.17 breaking changes (inverted `InteractiveTooltip`, `Select` single value,
+  skeleton widths) touch no pattern.
+- The kit is not fully 2.0 yet: about 40 `Dial*` (1.0) components are still exported. They stay tagged 1.0 in the kit's
+  manifest, so the "never use a 1.0 component" rule still holds.
+- All patterns now say `checked-with-kit="0.17.8"`.
+
+### Shared core
+- **New pattern `filter-sort` + shared partial `_filter-sort.html`**: the toolbar for any browse list (catalog, tasks,
+  files, toolsets) from the Catalog filter frames (2038:35498, 2038:42195, 2038:42938, 2038:43660): search, grid/list
+  switch, icon-only **Sort** and **Filter** buttons, each opening a list under it, applied filters as removable chips.
+  - Filter list: a kit `Dropdown` of checkbox rows (`MenuItemMark.Checkbox`, `selectable`) with a caption and "Clear all".
+  - Sort list: the same list for one choice (`MenuItemMark.Tint`), no checkboxes, no "Clear all" (the sort list has no
+    desktop frame; options from the mobile "Sorting" frame, per the design owner).
+  - A sort is always applied, so the Sort icon never gets a mark; the Filter icon gets an accent dot only while filters
+    are applied (custom icon, drawn with tokens, so it works in light and dark).
+  - Used with `<!-- include: filter-sort … -->`; options `search`, `noview`, `filter=open`, `sort=open`, `applied`,
+    `filter-title`, `filter-items`, `sort-title`, `sort-items`, `sort-by` (see `core/patterns/README.md`).
+- **`catalog`** uses the partial and the new toolbar: "All entities" + count + Folders link, then the one-row toolbar
+  (replaces "Browse", the labelled "Recently Updated" sort link and the outlined "From" button).
+- **Navigation footer: the kit `UserMenu`** replaces the hand-built user button in `_navigation` and
+  `_navigation-collapsed` (`compact` in the rail). Same look; `user=open` forces the pressed fill, because the kit does
+  not style an open `UserMenu` trigger. `settings-menu` now hooks its overlay instead of the nav button.
+- **`kit-lookup.mjs` includes**: any partial can use `<!-- if: key --> … <!-- else --> … <!-- /if -->` and `{{token}}`.
+- **Docs**: `layouts.md` (toolbar, "searching, filtering or sorting any list → `filter-sort`"), `recipes.md` (sort and
+  filter controls; `Search` is 40px and ignores `size: "large"`), `react.md`, `dial-design-vibecode/SKILL.md`: the sort
+  control is an icon-only `GhostIconButton`, no longer a labelled `GhostButton`.
+
+### Charts (DIAL data-viz colours)
+- **`core/dataviz.md` + `core/dataviz.json`**: the 14 chart colours at 80% opacity in three priority-ordered groups (Group 1
+  bars by model, key, usage; Group 2 budget, usage type; Group 3 harness), plus the grey for "Other". Source: the design
+  owner's `chart-colour-groups.html` and `chart_color_final_v2.html`. Rules: one group per chart, colour follows the entity,
+  more than 14 series fold into "Other", a **0.5px stroke in the page background between stacked segments**, and **a legend
+  on every chart with two or more series**. The doc records the accepted decision: contrast on light is 1.45–2.41:1 (below 3:1),
+  accepted because the legend names every series.
+- **`kit-lookup.mjs dataviz [g1|g2|g3|block|table]`** and the **`<!-- kit-dataviz -->`** marker: a generated block (like `kit-theme`)
+  that maps `data-dv="teal-tide"` to the colour and draws the stroke for `data-dv-stack="v|h"`, so pages carry no hex values.
+- **Validator (HTML)**: errors for `data-dv` without the block, an edited block, a `data-dv` that isn't a palette colour, a
+  `data-chart` with two or more colours and no `data-legend`, and a legend that misses one of the chart's colours.
+  Raw hex for a series still fails `raw-value`.
+- **New pattern `charts`**: a stacked column chart (Group 1), a stacked row with a value legend (Group 2) and one with an
+  inline legend (Group 3), in light and dark. `check-release.mjs` builds and validates it, and checks that the tables in
+  `dataviz.md` equal `dataviz.json`.
+- Not done: the React validator does not check charts (the rules and `react.md` row describe them).
+- Review notes recorded in `dataviz.md`: Group 2's first two colours (Green-Forest, Orange-Coral) are hard to tell apart with
+  red-green colour blindness (simulated difference 3.3–3.8).
+
+### Known differences from Figma (kit gaps, reported not worked around)
+- `Search` is 40px with an 8px radius; Figma draws "Search Large", 48px with 12px. The kit has no large `Search`.
+- `Tag` (`bordered`) text is 14px; Figma's filter chip is 12px.
+- An open `GhostIconButton` / `UserMenu` trigger has no pressed style; the patterns force it with a small scoped rule.
+- The saved themes do not define `shadow-sm-1` and `shadow-md-1` (report to ai-dial-chat-themes).
+
 ## 3.0.0 — 2026-11-17
 
 Light and dark themes. Checked with `@epam/ai-dial-ui-kit` 0.16.4 and ai-dial-chat-themes @ 44c8ea1.
